@@ -624,7 +624,10 @@ function showQuestion(index){
 
   const old = document.getElementById('qcard');
   quizContainer.appendChild(wrapper);
+
+  // animate swap, THEN wire events & start timer on THIS card's timer
   animateSwap(old, wrapper).then(() => {
+    // restore selected answer if any
     if(answers[index] !== null){
       const btn = wrapper.querySelector('.option-btn[data-idx="'+answers[index]+'"]');
       if(btn){
@@ -634,10 +637,17 @@ function showQuestion(index){
       const nxt = document.getElementById('nextBtn');
       if(nxt) nxt.disabled = false;
     }
+
+    // focus first option
     const firstOption = wrapper.querySelector('.option-btn');
     if(firstOption) firstOption.focus();
+
+    // start timer for THIS card
+    const timerEl = wrapper.querySelector('#timer');
+    startTimer(timerEl);
   });
 
+  // option click / keyboard
   const optionsEl = wrapper.querySelector('.options');
   optionsEl.addEventListener('click', ev => {
     const btn = ev.target.closest('.option-btn');
@@ -654,9 +664,8 @@ function showQuestion(index){
 
   wrapper.querySelector('#prevBtn').addEventListener('click', prevQuestion);
   wrapper.querySelector('#nextBtn').addEventListener('click', nextQuestion);
-
-  setTimeout(startTimer, 130);
 }
+
 
 /* =========================
    SELECT OPTION / TIMER
@@ -678,17 +687,20 @@ function selectOption(i){
   if(nxt) nxt.disabled = false;
 }
 
-function startTimer(){
+function startTimer(timerElement){
   clearInterval(timerInterval);
-  const timerDisplay = document.getElementById('timer');
+  const timerDisplay = timerElement || document.getElementById('timer');
   if(!timerDisplay) return;
+
   timeLeft = PER_QUESTION_SECONDS;
   timerDisplay.textContent = timeLeft;
   timerDisplay.style.color = '#d6453b';
+
   timerInterval = setInterval(() => {
     timeLeft--;
     if(timeLeft <= 5) timerDisplay.style.color = '#ff8a00';
     if(timeLeft <= 2) timerDisplay.style.color = 'red';
+
     if(timeLeft <= 0){
       clearInterval(timerInterval);
       autoNext();
@@ -697,6 +709,7 @@ function startTimer(){
     timerDisplay.textContent = timeLeft;
   }, 1000);
 }
+
 function autoNext(){ nextQuestion(); }
 
 /* =========================
@@ -930,3 +943,4 @@ document.addEventListener('keydown', e => {
 </script>
 </body>
 </html>
+
